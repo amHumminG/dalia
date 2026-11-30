@@ -11,12 +11,9 @@
 namespace dalia {
 
 	MixController::MixController(const MixControllerConfig& config)
-		: m_coordinateSystem(config.coordinateSystem),
-		  m_voices(config.voiceCapacity),
-		  m_listeners(config.listenerCapacity),
-		  m_buses(config.busCapacity),
-		  m_biquads(config.biquadCapacity),
-		  m_fdnReverbs(config.fdnReverbCapacity) {
+	    : m_coordinateSystem(config.coordinateSystem), m_voices(config.voiceCapacity),
+	      m_listeners(config.listenerCapacity), m_buses(config.busCapacity), m_biquads(config.biquadCapacity),
+	      m_fdnReverbs(config.fdnReverbCapacity) {
 
 		m_busMap.reserve(config.busCapacity);
 	}
@@ -25,8 +22,8 @@ namespace dalia {
 		Shutdown();
 	}
 
-	Result MixController::Initialize(AsyncMessageBus* asyncMessageBus, AssetController* assetController,
-		IoController* ioController) {
+	Result MixController::Initialize(
+	    AsyncMessageBus* asyncMessageBus, AssetController* assetController, IoController* ioController) {
 		DALIA_PROFILE_SCOPE_N("MixController::Initialize");
 
 		m_asyncMessageBus = asyncMessageBus;
@@ -47,20 +44,14 @@ namespace dalia {
 		m_listeners.GetMirror(0).params.isActive = true;
 
 		// Subscribe to mixer events
-		m_asyncMessageBus->SubscribeToMixerEvent(AsyncMixerEvent::Type::VoiceStopped,
-			[this](const AsyncMixerEvent& ev) {
-				HandleVoiceStoppedEvent(ev);
-			});
+		m_asyncMessageBus->SubscribeToMixerEvent(
+		    AsyncMixerEvent::Type::VoiceStopped, [this](const AsyncMixerEvent& ev) { HandleVoiceStoppedEvent(ev); });
 
 		// Subscribe to load events
-		m_asyncMessageBus->SubscribeToLoadEvent(AsyncLoadEvent::Type::SoundLoaded,
-			[this](const AsyncLoadEvent& ev) {
-				HandleSoundLoadedEvent(ev);
-			});
+		m_asyncMessageBus->SubscribeToLoadEvent(
+		    AsyncLoadEvent::Type::SoundLoaded, [this](const AsyncLoadEvent& ev) { HandleSoundLoadedEvent(ev); });
 		m_asyncMessageBus->SubscribeToLoadEvent(AsyncLoadEvent::Type::SoundLoadFailed,
-			[this](const AsyncLoadEvent& ev) {
-				HandleSoundLoadFailedEvent(ev);
-			});
+		    [this](const AsyncLoadEvent& ev) { HandleSoundLoadFailedEvent(ev); });
 
 		m_initialized = true;
 		return Result::Ok;
@@ -128,34 +119,26 @@ namespace dalia {
 		return m_biquads;
 	}
 
-	StateSyncPool<FdnReverb, FdnReverbMirror, FdnReverbParams>& MixController::GetFdnReverbPool()  {
+	StateSyncPool<FdnReverb, FdnReverbMirror, FdnReverbParams>& MixController::GetFdnReverbPool() {
 		DALIA_ASSERT(m_initialized, "MixController used before initialized.");
 
 		return m_fdnReverbs;
 	}
 
 	Result MixController::Validate(PlaybackHandle playback) {
-		return ModifyVoice(playback, [](const VoiceMirror&, uint32_t) {
-			return Result::Ok;
-		});
+		return ModifyVoice(playback, [](const VoiceMirror&, uint32_t) { return Result::Ok; });
 	}
 
 	Result MixController::Validate(uint32_t listenerIndex) {
-		return ModifyListener(listenerIndex, [](const ListenerMirror&, uint32_t) {
-			return Result::Ok;
-		});
+		return ModifyListener(listenerIndex, [](const ListenerMirror&, uint32_t) { return Result::Ok; });
 	}
 
 	Result MixController::Validate(const char* busIdentifier) {
-		return ModifyBus(busIdentifier, [](const BusMirror&, uint32_t) {
-			return Result::Ok;
-		});
+		return ModifyBus(busIdentifier, [](const BusMirror&, uint32_t) { return Result::Ok; });
 	}
 
 	Result MixController::Validate(EffectHandle effect) {
-		return ModifyEffect(effect, [](const EffectMirror&, uint32_t) {
-			return Result::Ok;
-		});
+		return ModifyEffect(effect, [](const EffectMirror&, uint32_t) { return Result::Ok; });
 	}
 
 	Result MixController::GetBusIndex(const char* busIdentifier, uint32_t& index) {
@@ -175,44 +158,45 @@ namespace dalia {
 			case EffectType::Biquad:
 				if (eIndex >= m_biquads.Capacity()) return Result::InvalidHandle;
 				m_biquads.Free(eIndex);
-				DALIA_LOG_DEBUG(LOG_CTX_API, "freed biquad effect (index: %u, gen: %u).", eIndex, effect.GetGeneration());
+				DALIA_LOG_DEBUG(
+				    LOG_CTX_API, "Destroyed biquad effect (index: %u, gen: %u).", eIndex, effect.GetGeneration());
 				return Result::Ok;
 			case EffectType::FdnReverb:
 				if (eIndex >= m_fdnReverbs.Capacity()) return Result::InvalidHandle;
 				m_fdnReverbs.Free(eIndex);
-				DALIA_LOG_DEBUG(LOG_CTX_API, "freed fdn reverb effect (index: %u, gen: %u).", eIndex, effect.GetGeneration());
+				DALIA_LOG_DEBUG(
+				    LOG_CTX_API, "Destroyed fdn reverb effect (index: %u, gen: %u).", eIndex, effect.GetGeneration());
 				return Result::Ok;
 			default:
 				return Result::InvalidHandle;
 		}
 	}
 
-	Result MixController::DetachEffectFromBus(EffectHandle effect, bool fadeOut) {
-		return ModifyEffect(effect, [&](EffectMirror& eMirror, uint32_t) -> Result {
-			if (!eMirror.IsAttached()) return Result::Ok;
+	Result MixController::DetachEffectFromBus(EffectHandle effect, EffectMirror& eMirror, bool fadeOut) {
+		if (!eMirror.IsAttached()) return Result::Ok;
 
-			uint32_t bIndex = eMirror.busIndex;
-			uint32_t slot   = eMirror.effectSlot;
+		uint32_t bIndex = eMirror.busIndex;
+		uint32_t slot   = eMirror.effectSlot;
 
-			BusMirror& bMirror = m_buses.GetMirror(bIndex);
-			if (bMirror.effectSlots[slot] == effect) bMirror.effectSlots[slot] = INVALID_EFFECT_HANDLE;
+		// Send detach command to mixer
+		auto cmd = fadeOut
+			? AsyncMixerCommand::FadeDetachEffect(effect.GetIndex(), eMirror.gen, effect.GetType(), bIndex, slot)
+			: AsyncMixerCommand::ForceDetachEffect(effect.GetIndex(), eMirror.gen, effect.GetType(), bIndex, slot);
+		m_asyncMessageBus->PublishMixerCommand(cmd);
 
-			eMirror.busIndex   = NO_INDEX;
-			eMirror.effectSlot = NO_INDEX;
+		// Update bus mirror
+		BusMirror& bMirror = m_buses.GetMirror(bIndex);
+		if (bMirror.effectSlots[slot] == effect) {
+			bMirror.effectSlots[slot] = INVALID_EFFECT_HANDLE;
+		}
 
-			if (fadeOut) {
-				m_asyncMessageBus->PublishMixerCommand(AsyncMixerCommand::FadeDetachEffect(
-					effect.GetIndex(), eMirror.gen, effect.GetType(), bIndex, slot
-					));
-			}
-			else {
-				m_asyncMessageBus->PublishMixerCommand(AsyncMixerCommand::ForceDetachEffect(
-					effect.GetIndex(), eMirror.gen, effect.GetType(), bIndex, slot
-					));
-			}
+		// Update effect mirror
+		eMirror.busIndex   = NO_INDEX;
+		eMirror.effectSlot = NO_INDEX;
 
-			return Result::Ok;
-		});
+		DALIA_LOG_DEBUG(LOG_CTX_API, "Detached effect (index: %u, gen: %u).", effect.GetIndex(), eMirror.gen);
+
+		return Result::Ok;
 	}
 
 	bool MixController::WouldCreateBusCycle(uint32_t busIndex, uint32_t candidateParentBusIndex) const {
@@ -302,10 +286,8 @@ namespace dalia {
 		}
 
 		if (soundDesc.soundType == SoundType::Resident) {
-			m_asyncMessageBus->PublishMixerCommand(AsyncMixerCommand::PrepareVoiceResident(
-				vIndex, vMirror.gen, soundDesc.pcmData,
-				soundDesc.totalFrames, soundDesc.channels, soundDesc.sampleRate
-				));
+			m_asyncMessageBus->PublishMixerCommand(AsyncMixerCommand::PrepareVoiceResident(vIndex, vMirror.gen,
+			    soundDesc.pcmData, soundDesc.totalFrames, soundDesc.channels, soundDesc.sampleRate));
 		}
 		else if (sound.GetType() == SoundType::Stream) {
 			uint32_t sIndex  = NO_INDEX;
@@ -314,9 +296,7 @@ namespace dalia {
 			if (streamRes != Result::Ok) return streamRes;
 
 			m_asyncMessageBus->PublishMixerCommand(AsyncMixerCommand::PrepareVoiceStreaming(
-				vIndex, vMirror.gen, sIndex, sGen,
-				soundDesc.channels, soundDesc.sampleRate
-				));
+			    vIndex, vMirror.gen, sIndex, sGen, soundDesc.channels, soundDesc.sampleRate));
 		}
 
 		vMirror.totalFrames = soundDesc.totalFrames;
@@ -327,16 +307,12 @@ namespace dalia {
 		if (vMirror.initialSeekTarget > 0.0) {
 			auto targetFrame = static_cast<uint32_t>(vMirror.initialSeekTarget * vMirror.sampleRate);
 			if (targetFrame < vMirror.totalFrames) {
-				m_asyncMessageBus->PublishMixerCommand(AsyncMixerCommand::SeekVoice(
-					vIndex, vMirror.gen, targetFrame
-					));
+				m_asyncMessageBus->PublishMixerCommand(AsyncMixerCommand::SeekVoice(vIndex, vMirror.gen, targetFrame));
 			}
 		}
 
 		if (vMirror.state == VoiceState::Playing) {
-			m_asyncMessageBus->PublishMixerCommand(AsyncMixerCommand::PlayVoice(
-				vIndex, vMirror.gen
-				));
+			m_asyncMessageBus->PublishMixerCommand(AsyncMixerCommand::PlayVoice(vIndex, vMirror.gen));
 		}
 
 		return Result::Ok;

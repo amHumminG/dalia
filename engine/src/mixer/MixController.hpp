@@ -166,11 +166,11 @@ namespace dalia {
 		/// @return Dalia result code. Result::Ok if the effect was successfully freed.
 		Result FreeEffectFromPool(EffectHandle effect);
 
-		/// @brief Detaches an effect from its bus.
+		/// @brief Detaches an effect from its bus and updates both bus and effect states.
 		/// @param effect The handle to the effect instance.
 		/// @param fadeOut Determines whether or not the effect should fade out before getting detached by the mixer.
 		/// @return Dalia result code. Result::Ok if the effect was successfully detached or if it was already detached.
-		Result DetachEffectFromBus(EffectHandle effect, bool fadeOut);
+		Result DetachEffectFromBus(EffectHandle effect, EffectMirror& eMirror,  bool fadeOut);
 
 		/// @brief
 		/// @param busIndex
