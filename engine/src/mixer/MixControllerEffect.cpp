@@ -3,21 +3,23 @@
 namespace dalia {
 
 	Result MixController::DestroyEffect(EffectHandle effect) {
-		Result res = DetachEffectFromBus(effect, false);
+		Result res = ModifyEffect(effect, [&](auto& eMirror, uint32_t eIndex) -> Result {
+			DetachEffectFromBus(effect, eMirror, false);
+
+			m_asyncMessageBus->PublishMixerCommand(AsyncMixerCommand::FreeEffect(
+				eIndex, eMirror.gen, effect.GetType()
+			));
+
+			eMirror.Reset();
+
+			return Result::Ok;
+		});
+
 		if (res != Result::Ok) {
 			DALIA_LOG_ERR(LOG_CTX_API, "Failed to destroy effect. Invalid or expired handle.");
 			return res;
 		}
 
-		ModifyEffect(effect, [&](auto& eMirror, uint32_t eIndex) -> Result {
-			m_asyncMessageBus->PublishMixerCommand(AsyncMixerCommand::FreeEffect(
-				eIndex, eMirror.gen, effect.GetType()
-				));
-			eMirror.Reset();
-			return Result::Ok;
-		});
-
-		if (res != Result::Ok) return res;
 		return FreeEffectFromPool(effect);
 	}
 
@@ -62,7 +64,7 @@ namespace dalia {
 				DALIA_LOG_WARN(LOG_CTX_API, "Detaching effect from bus %s (slot %u). Attaching new effect to slot.",
 					bus, effectSlot);
 
-				DetachEffectFromBus(oldEffect, false);
+				DetachEffectFromBus(oldEffect, eMirror, false);
 			}
 
 			// Link the effect to the new bus slot
@@ -74,8 +76,8 @@ namespace dalia {
 				eIndex, eMirror.gen, effect.GetType(), bIndex, effectSlot
 				));
 
-			DALIA_LOG_DEBUG(LOG_CTX_API, "Attached effect (handle rawId: 0x%016llx), to bus %s (slot %u).",
-				effect.GetRawId(), bus, effectSlot);
+			DALIA_LOG_DEBUG(LOG_CTX_API, "Attached effect (index: %u, gen: %u), to bus %s (slot %u).",
+				effect.GetIndex(), eMirror.gen, bus, effectSlot);
 			return Result::Ok;
 		});
 
@@ -87,17 +89,13 @@ namespace dalia {
 	}
 
 	Result MixController::DetachEffect(EffectHandle effect) {
-		Result res = ModifyEffect(effect, [&](EffectMirror& eMirror, uint32_t) -> Result {
+		return ModifyEffect(effect, [&](EffectMirror& eMirror, uint32_t) -> Result {
 			if (eMirror.busIndex == NO_INDEX) {
 				DALIA_LOG_WARN(LOG_CTX_API, "Failed to detach effect. Effect is not attached.");
 				return Result::Ok;
 			}
-			DetachEffectFromBus(effect, true);
 
-			return Result::Ok;
+			return DetachEffectFromBus(effect, eMirror, true);
 		});
-
-		if (res == Result::Ok) return FreeEffectFromPool(effect);
-		return res;
 	}
 }
