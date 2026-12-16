@@ -1,6 +1,7 @@
 #include "mixer/Mixer.hpp"
 #include "mixer/dsp/Buffer.hpp"
 #include "mixer/dsp/Gain.hpp"
+#include "core/Cpu.hpp"
 #include "core/Logger.hpp"
 #include "core/Assert.hpp"
 #include "core/Profiler.hpp"
@@ -186,6 +187,8 @@ namespace dalia {
 
 	void Mixer::Render(float* output, uint32_t frameCount) {
 		DALIA_PROFILE_SCOPE_N("Mixer::Render");
+
+		ScopedNoDenormals noDenormals{}; // Disable denormals during render
 
 		const uint32_t sampleCount = frameCount * m_outChannels;
 

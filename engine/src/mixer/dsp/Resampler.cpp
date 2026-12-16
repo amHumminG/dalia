@@ -1,4 +1,5 @@
 #include "Resampler.hpp"
+#include "core/Compiler.hpp"
 
 namespace dalia {
 
