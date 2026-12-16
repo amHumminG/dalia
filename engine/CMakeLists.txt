@@ -56,6 +56,9 @@ set(ENGINE_FILES
     src/core/Speakers.hpp
     src/core/Profiler.hpp
     src/core/Assert.hpp
+    src/core/Compiler.hpp
+    src/core/Cpu.cpp
+    src/core/Cpu.hpp
 
     src/async/AsyncMessageBus.hpp
     src/async/AsyncMessageBus.cpp
@@ -125,11 +128,11 @@ set(ENGINE_FILES
     src/platform/AudioBackend.hpp
     src/platform/NullOutputDevice.hpp
     src/platform/NullOutputDevice.cpp
-        src/platform/OutputDevice.hpp
+    src/platform/OutputDevice.hpp
     src/platform/HighResTimer.hpp
     src/platform/PlatformThread.hpp
-        src/mixer/nodes/effects/FdnReverb.hpp
-        src/mixer/nodes/effects/FdnReverb.cpp
+    src/mixer/nodes/effects/FdnReverb.hpp
+    src/mixer/nodes/effects/FdnReverb.cpp
 )
 
 if (WIN32)
