@@ -91,7 +91,6 @@ namespace dalia {
 		m_channels   = mixFormat->nChannels;
 
 		// --- Determine Speaker Layout ---
-		m_speakerLayout = SpeakerLayout::Stereo;
 		if (mixFormat->wFormatTag == WAVE_FORMAT_EXTENSIBLE) {
 			auto* extFormat = reinterpret_cast<WAVEFORMATEXTENSIBLE*>(mixFormat);
 			DWORD mask      = extFormat->dwChannelMask;
