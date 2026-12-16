@@ -43,7 +43,7 @@ namespace dalia {
 
 				// Logging
 				std::string layout;
-				switch (m_speakerLayout) {
+				switch (m_outputDevice->GetSpeakerLayout()) {
 					case SpeakerLayout::Mono:
 						layout = "Mono";
 						break;
@@ -57,7 +57,7 @@ namespace dalia {
 						layout = "7.1";
 						break;
 				}
-				DALIA_LOG_INFO(LOG_CTX_CORE, "Initialized audio device \"%s\". %s layout with %u channel(s).",
+				DALIA_LOG_INFO(LOG_CTX_CORE, "Initialized output audio device \"%s\". %s layout with %u channel(s).",
 					m_outputDevice->GetName().c_str(), layout.c_str(), m_outputDevice->GetChannels());
 			}
 			else {

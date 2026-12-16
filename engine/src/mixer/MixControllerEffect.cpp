@@ -61,7 +61,7 @@ namespace dalia {
 			BusMirror& bMirror     = m_buses.GetMirror(bIndex);
 			EffectHandle oldEffect = bMirror.effectSlots[effectSlot];
 			if (oldEffect.IsValid()) {
-				DALIA_LOG_WARN(LOG_CTX_API, "Detaching effect from bus %s (slot %u). Attaching new effect to slot.",
+				DALIA_LOG_DEBUG(LOG_CTX_API, "Detaching effect from bus %s (slot %u). Attaching new effect to slot.",
 					bus, effectSlot);
 
 				DetachEffectFromBus(oldEffect, eMirror, false);

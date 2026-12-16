@@ -5,10 +5,10 @@
 namespace dalia {
 
 	enum class SpeakerLayout : uint8_t {
-		Mono,
-		Stereo,
-		Surround51,
-		Surround71
+		Mono		= 0,
+		Stereo		= 1,
+		Surround51	= 2,
+		Surround71	= 3
 	};
 
 	struct VirtualSpeaker {
