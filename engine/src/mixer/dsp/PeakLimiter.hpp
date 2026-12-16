@@ -1,9 +1,8 @@
 #pragma once
 
-#include "core/Constants.hpp"
+#include "core/Compiler.hpp"
 
 #include <cstdint>
-#include <vector>
 
 struct PeakLimiter {
 	float envelope    = 0.0f;

@@ -2,11 +2,17 @@
 #include "core/Assert.hpp"
 
 #include <algorithm>
+#include <string>
 
 namespace dalia {
 
 	Result MixController::CreateBus(const char* bus, const char* parentBus) {
 		DALIA_ASSERT(m_initialized, "MixController used before initialized.");
+
+		if (std::string(bus) == "Master") {
+			DALIA_LOG_DEBUG(LOG_CTX_CORE, "Attempting to create bus with identifier \"Master\". Master cannot be re-created or destroyed.");
+			return Result::Ok;
+		}
 
 		uint32_t bIndex;
 		uint32_t bIndexParent = NO_PARENT;

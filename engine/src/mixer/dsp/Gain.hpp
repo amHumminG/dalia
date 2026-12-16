@@ -1,8 +1,7 @@
 #pragma once
 
 #include "core/Constants.hpp"
-
-#include <algorithm>
+#include "core/Compiler.hpp"
 
 namespace dalia::dsp {
 
