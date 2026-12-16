@@ -25,47 +25,34 @@ namespace dalia {
 		outFramesConsumed  = 0;
 		float frac         = state.fractionalPhase;
 
-		while (outFramesGenerated < maxOutputFrames && outFramesConsumed < maxSourceFrames) {
+		while (outFramesGenerated < maxOutputFrames) {
+			// Shift new source samples into the 4-point window as needed
+			while (frac >= 1.0f && outFramesConsumed < maxSourceFrames) {
+				const float* srcFrame = sourceData + (outFramesConsumed * channels);
+				for (uint32_t c = 0; c < channels; c++) {
+					float* w = state.window[c];
+					w[0]     = w[1];
+					w[1]     = w[2];
+					w[2]     = w[3];
+					w[3]     = srcFrame[c];
+				}
+				frac -= 1.0f;
+				outFramesConsumed++;
+			}
+
+			// Need the caller to wrap or supply the next chunk before we can interpolate
+			if (frac >= 1.0f) break;
+
+			float* outFrame = outBuffer + (outFramesGenerated * channels);
 			for (uint32_t c = 0; c < channels; c++) {
-				float xm1, x0, x1, x2;
-
-				// Past (-1)
-				// Pull from history if we are at the very start of the fetched block
-				if (outFramesConsumed == 0) xm1 = state.history[c];
-				else xm1                        = sourceData[(outFramesConsumed - 1) * channels + c];
-
-				// Current (0)
-				x0 = sourceData[outFramesConsumed * channels + c];
-
-				// Lookahead (+1)
-				// Clamp to the last valid sample if we hit the extreme edge of the block
-				if (outFramesConsumed + 1 < maxSourceFrames) x1 = sourceData[(outFramesConsumed + 1) * channels + c];
-				else x1                                         = x0;
-
-				// Lookahead (+2)
-				if (outFramesConsumed + 2 < maxSourceFrames) x2 = sourceData[(outFramesConsumed + 2) * channels + c];
-				else x2                                         = x1;
-
-				outBuffer[outFramesGenerated * channels + c] = HermiteInterpolate(frac, xm1, x0, x1, x2);
+				const float* w = state.window[c];
+				outFrame[c]    = HermiteInterpolate(frac, w[0], w[1], w[2], w[3]);
 			}
 
 			outFramesGenerated++;
 			frac += phaseIncrement;
-
-			while (frac >= 1.0f) {
-				frac -= 1.0f;
-				outFramesConsumed++;
-			}
 		}
 
 		state.fractionalPhase = frac;
-
-		// Save the very last consumed sample for the next block's 'Past' (xm1)
-		if (outFramesConsumed > 0) {
-			for (uint32_t c = 0; c < channels; c++) {
-				state.history[c] = sourceData[(outFramesConsumed - 1) * channels + c];
-			}
-		}
 	}
-
 }

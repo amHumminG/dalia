@@ -5,10 +5,10 @@
 #include <cstdint>
 
 namespace dalia {
-
 	struct ResamplerState {
-		float fractionalPhase       = 0.0f;
-		float history[CHANNELS_MAX] = {0.0f};
+		// Starts at 3.0f so the first 3 source frames shift into [x0, x1, x2] before generating output
+		float fractionalPhase         = 3.0f;
+		float window[CHANNELS_MAX][4] = {}; // Per channel: [0]=xm1, [1]=x0, [2]=x1, [3]=x2
 	};
 
 	void ProcessResampler(
@@ -21,5 +21,5 @@ namespace dalia {
 		float phaseIncrement,
 		uint32_t& outFramesGenerated,
 		uint32_t& sourceFramesConsumed
-		);
+	);
 }
