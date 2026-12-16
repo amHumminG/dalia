@@ -140,7 +140,7 @@ namespace dalia {
 		if (m_channels > CHANNELS_SUPPORTED_MAX) {
 			// Channel layout is not supported -> Force stereo layout
 
-			DALIA_LOG_WARN(LOG_CTX_PLATFORM, "Speaker layout not supported (%u channels). Forcing Stereo.",
+			DALIA_LOG_WARN(LOG_CTX_PLATFORM, "Speaker layout not supported (%u channels). Forcing Stereo layout.",
 				mixFormat->nChannels);
 
 			mixFormat->nChannels       = CHANNELS_STEREO;

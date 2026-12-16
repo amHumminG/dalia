@@ -92,8 +92,6 @@ namespace dalia {
 				return res;
 			}
 			if (vMirror.parentBusIndex == bIndex) {
-				DALIA_LOG_WARN(LOG_CTX_API,
-					"Attempting to route playback to %s. Playback is already routed to the specified bus.", bus);
 				return Result::Ok;
 			}
 
@@ -120,7 +118,7 @@ namespace dalia {
 
 			// Check for double calls
 			if (vMirror.state == VoiceState::Playing) {
-				DALIA_LOG_WARN(LOG_CTX_API, "Calling play on playback that is already set to play.");
+				DALIA_LOG_DEBUG(LOG_CTX_API, "Calling play on playback that is already set to play.");
 				return Result::Ok;
 			}
 

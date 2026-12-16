@@ -240,8 +240,9 @@ namespace dalia {
 		if (FAILED(hr) || !device) return nullptr;
 
 		auto wasapiDevice = std::make_unique<WasapiOutputDevice>(device);
-		if (wasapiDevice->Initialize(engineSampleRate) != Result::Ok) return nullptr;
+
 		// Negotiate format and buffer size
+		if (wasapiDevice->Initialize(engineSampleRate) != Result::Ok) return nullptr;
 
 		return wasapiDevice;
 	}
